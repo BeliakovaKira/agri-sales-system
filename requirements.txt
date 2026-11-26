@@ -5,3 +5,6 @@ PyJWT
 sqlalchemy
 pydantic
 python-multipart
+# Unit testing
+pytest
+pytest-asyncio
