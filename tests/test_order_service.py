@@ -8,6 +8,7 @@ from order_service.models import DBOrder
 
 
 def test_get_orders_returns_empty_list(clients):
+# проверяет получение списка заказов, когда база данных пустая
     _, order_client = clients
 
     response = order_client.get("/orders")
@@ -19,6 +20,7 @@ def test_get_orders_returns_empty_list(clients):
 def test_create_order_saves_order_when_contract_and_stock_are_valid(
     clients, db_session_factory, monkeypatch
 ):
+# проверяет создание заказа, если договор и складские остатки прошли проверку
     _, order_client = clients
     validate = AsyncMock(return_value=None)
     reserve = AsyncMock(return_value=None)
@@ -45,6 +47,7 @@ def test_create_order_saves_order_when_contract_and_stock_are_valid(
 
 
 def test_confirm_order_changes_created_to_confirmed(clients, db_session_factory):
+# проверяет подтверждение ранее созданного заказа
     _, order_client = clients
     with db_session_factory() as db:
         order = DBOrder(counterparty_id=1, contract_id=1, status="CREATED")
@@ -61,6 +64,7 @@ def test_confirm_order_changes_created_to_confirmed(clients, db_session_factory)
 
 
 def test_confirm_missing_order_returns_domain_error(clients):
+# проверяет попытку подтвердить заказ, которого не существует
     _, order_client = clients
 
     response = order_client.post("/orders/999/confirm")
@@ -70,6 +74,7 @@ def test_confirm_missing_order_returns_domain_error(clients):
 
 
 def test_confirm_already_confirmed_order_returns_domain_error(clients, db_session_factory):
+# проверяет, что нельзя повторно подтвердить уже подтверждённый заказ
     _, order_client = clients
     with db_session_factory() as db:
         order = DBOrder(counterparty_id=1, contract_id=1, status="CONFIRMED")
@@ -85,6 +90,7 @@ def test_confirm_already_confirmed_order_returns_domain_error(clients, db_sessio
 
 @pytest.mark.asyncio
 async def test_facade_returns_503_when_counterparty_service_is_unavailable(monkeypatch):
+# проверяет поведение Order Service, когда микросервис контрагентов недоступен
     async def fail_request(*args, **kwargs):
         import httpx
         raise httpx.ConnectError("connection refused")
